@@ -29,6 +29,7 @@ type Client struct {
 	caller  keyRegistryCaller
 	keyTag  uint8
 	chainID uint64
+	close   func()
 }
 
 func NewClient(ctx context.Context, rpcURL string, contractAddress common.Address, keyTag uint8, chainID uint64) (*Client, error) {
@@ -40,11 +41,25 @@ func NewClient(ctx context.Context, rpcURL string, contractAddress common.Addres
 	if err != nil {
 		return nil, fmt.Errorf("new key registry caller: %w", err)
 	}
-	c := &Client{eth: eth, caller: caller, keyTag: keyTag, chainID: chainID}
+	c := &Client{
+		eth:     eth,
+		caller:  caller,
+		keyTag:  keyTag,
+		chainID: chainID,
+		close:   eth.Close,
+	}
 	if err := c.verifyChainID(ctx); err != nil {
+		c.Close()
 		return nil, err
 	}
 	return c, nil
+}
+
+func (c *Client) Close() {
+	if c.close != nil {
+		c.close()
+		c.close = nil
+	}
 }
 
 func (c *Client) GetKeysAt(ctx context.Context, timestamp uint64) ([]types.OperatorWithKeys, error) {

@@ -57,6 +57,12 @@ type AppConfig struct {
 }
 
 func (c AppConfig) Validate() error {
+	if strings.TrimSpace(c.GRPC.Listen) == "" {
+		return errors.New("grpc.listen is required")
+	}
+	if c.Timeouts.Request <= 0 {
+		return errors.New("timeouts.request must be greater than zero")
+	}
 	if c.Beacon.NodeURL == "" {
 		return errors.New("beacon.node_url is required")
 	}
@@ -165,6 +171,7 @@ func runApp(ctx context.Context, cfg AppConfig) error {
 	if err != nil {
 		return err
 	}
+	defer keyRegistryClient.Close()
 
 	options := []provider.Option{provider.WithLogger(logger), provider.WithMock(cfg.Mock)}
 	votingProvider := provider.New(beaconClient, keyRegistryClient, options...)

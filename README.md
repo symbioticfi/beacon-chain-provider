@@ -73,7 +73,7 @@ Optional env vars for the wrapper script:
 - `EXTERNAL_VP_CHAIN_ID` (default `4000000000`)
 - `EXTERNAL_VP_ADDRESS` (default `0x0000000000000000000000000000000000000001`)
 - `DRIVER_ADDRESS` (default `0x43C27243F96591892976FFf886511807B65a33d5`)
-- `DEPLOYER_PRIVATE_KEY`
+- `DEPLOYER_PRIVATE_KEY` (required; provide a dedicated local-demo key explicitly and never reuse it on a public network)
 
 ## Error semantics
 
