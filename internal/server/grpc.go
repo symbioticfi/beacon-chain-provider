@@ -3,7 +3,7 @@ package server
 import (
 	"context"
 	"errors"
-	"fmt"
+
 	"log/slog"
 	"strconv"
 
@@ -57,19 +57,19 @@ func (s *GRPCServer) GetVotingPowersAt(ctx context.Context, req *votingpowerv1.G
 
 func mapProviderError(err error) (codes.Code, string) {
 	if errors.Is(err, provider.ErrMalformedRequest) || errors.Is(err, provider.ErrTimestampBeforeGenesis) {
-		return codes.InvalidArgument, err.Error()
+		return codes.InvalidArgument, "the request timestamp is invalid"
 	}
 	if errors.Is(err, provider.ErrEpochNotFinalized) || errors.Is(err, provider.ErrDuplicatePubkeyOwnership) {
-		return codes.FailedPrecondition, err.Error()
+		return codes.FailedPrecondition, "the requested voting-power state is not available"
 	}
 	if errors.Is(err, context.DeadlineExceeded) {
-		return codes.DeadlineExceeded, err.Error()
+		return codes.DeadlineExceeded, "an upstream request timed out"
 	}
 	if errors.Is(err, context.Canceled) {
-		return codes.Canceled, err.Error()
+		return codes.Canceled, "the request was canceled"
 	}
 	if errors.Is(err, provider.ErrUpstream) {
-		return codes.Unavailable, err.Error()
+		return codes.Unavailable, "an upstream dependency is unavailable"
 	}
-	return codes.Internal, fmt.Sprintf("internal error: %v", err)
+	return codes.Internal, "internal server error"
 }

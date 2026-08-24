@@ -3,6 +3,8 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
+
 	"log/slog"
 	"net"
 	"testing"
@@ -122,6 +124,14 @@ func TestMapProviderError(t *testing.T) {
 			require.Equal(t, tc.code, code)
 		})
 	}
+}
+
+func TestMapProviderError_DoesNotExposeDetails(t *testing.T) {
+	code, message := mapProviderError(fmt.Errorf("%w: upstream secret response", provider.ErrUpstream))
+
+	require.Equal(t, codes.Unavailable, code)
+	require.Equal(t, "an upstream dependency is unavailable", message)
+	require.NotContains(t, message, "upstream secret response")
 }
 
 func TestGRPCServer_NilRequest(t *testing.T) {
